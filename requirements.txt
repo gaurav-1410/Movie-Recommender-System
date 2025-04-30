@@ -2,7 +2,5 @@ numpy
 pandas
 streamlit
 requests
-pickle
-dotenv
 scikit-learn
 nltk
