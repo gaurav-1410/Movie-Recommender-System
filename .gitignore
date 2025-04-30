@@ -3,6 +3,6 @@ venv
 
 .env
 
-.streamlit
-
 *.pkl
+
+.streamlit

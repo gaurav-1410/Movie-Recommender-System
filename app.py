@@ -73,4 +73,4 @@ if st.button('Recommend'):
             if posters[i]:
                 st.image(posters[i], width=120)
             else:
-                st.write("No image on server")
+                st.write("No image")
