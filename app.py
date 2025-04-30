@@ -1,10 +1,6 @@
 import streamlit as st
 import pickle
 import requests
-import os
-
-MOVIES_URL = "https://drive.google.com/uc?id=1v3HkTQ8Y6_ZnuzDiFRK3JAjPLTWzDnZ_&export=download"
-SIMILARITY_URL = "https://drive.google.com/uc?id=1i5T3vzPMkHiNO082ZXWBJRZu3rN7xIMO&export=download"
 
 token = st.secrets["tmdb"]["token"]
 
@@ -15,15 +11,6 @@ headers = {
     "accept": "application/json",
     "Authorization": f"Bearer {token}"
 }
-
-def download_file(url, filename):
-    response = requests.get(url, stream=True)
-    if "text/html" in response.headers.get("Content-Type", ""):
-        raise ValueError(f"Downloaded content is HTML, not binary. Check the link: {url}")
-    with open(filename, "wb") as f:
-        for chunk in response.iter_content(chunk_size=8192):
-            if chunk:
-                f.write(chunk)
 
 def fetch_poster(movie_name):
     params = {
@@ -51,17 +38,8 @@ def recommend(movie):
         recommended_posters.append(fetch_poster(title))
     return recommended_movies, recommended_posters
 
-if not os.path.exists("movies.pkl"):
-    download_file(MOVIES_URL, "movies.pkl")
-
-if not os.path.exists("similarity.pkl"):
-    download_file(SIMILARITY_URL, "similarity.pkl")
-
-with open("movies.pkl", "rb") as f:
-    movies = pickle.load(f)
-
-with open("similarity.pkl", "rb") as f:
-    similarity = pickle.load(f)
+movies = pickle.load(open('movies.pkl', 'rb'))
+similarity = pickle.load(open('similarity.pkl', 'rb'))
 
 st.title('🎬 Movie Recommender System')
 
