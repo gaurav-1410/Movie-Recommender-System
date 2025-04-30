@@ -17,9 +17,13 @@ headers = {
 }
 
 def download_file(url, filename):
-    response = requests.get(url)
+    response = requests.get(url, stream=True)
+    if "text/html" in response.headers.get("Content-Type", ""):
+        raise ValueError(f"Downloaded content is HTML, not binary. Check the link: {url}")
     with open(filename, "wb") as f:
-        f.write(response.content)
+        for chunk in response.iter_content(chunk_size=8192):
+            if chunk:
+                f.write(chunk)
 
 def fetch_poster(movie_name):
     params = {
