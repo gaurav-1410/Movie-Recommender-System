@@ -1,7 +1,6 @@
 import streamlit as st
 import pickle
 import requests
-import os
 
 token = st.secrets["tmdb"]["token"]
 
@@ -12,33 +11,6 @@ headers = {
     "accept": "application/json",
     "Authorization": f"Bearer {token}"
 }
-
-def download_from_gdrive(file_id, filename):
-    """Download a file from Google Drive that may require confirmation."""
-    def get_confirm_token(response):
-        for key, value in response.cookies.items():
-            if key.startswith("download_warning"):
-                return value
-        return None
-
-    def save_response_content(response, destination):
-        CHUNK_SIZE = 32768
-        with open(destination, "wb") as f:
-            for chunk in response.iter_content(CHUNK_SIZE):
-                if chunk:
-                    f.write(chunk)
-
-    URL = "https://docs.google.com/uc?export=download"
-
-    session = requests.Session()
-    response = session.get(URL, params={'id': file_id}, stream=True)
-    token = get_confirm_token(response)
-
-    if token:
-        params = {'id': file_id, 'confirm': token}
-        response = session.get(URL, params=params, stream=True)
-
-    save_response_content(response, filename)
 
 def fetch_poster(movie_name):
     params = {
@@ -66,22 +38,8 @@ def recommend(movie):
         recommended_posters.append(fetch_poster(title))
     return recommended_movies, recommended_posters
 
-# movies = pickle.load(open('movies.pkl', 'rb'))
-# similarity = pickle.load(open('similarity.pkl', 'rb'))
-
-MOVIES_FILE_ID = "1v3HkTQ8Y6_ZnuzDiFRK3JAjPLTWzDnZ_"
-SIMILARITY_FILE_ID = "1i5T3vzPMkHiNO082ZXWBJRZu3rN7xIMO"
-
-if not os.path.exists("movies.pkl"):
-    download_from_gdrive(MOVIES_FILE_ID, "movies.pkl")
-if not os.path.exists("similarity.pkl"):
-    download_from_gdrive(SIMILARITY_FILE_ID, "similarity.pkl")
-
-with open("movies.pkl", "rb") as f:
-    movies = pickle.load(f)
-
-with open("similarity.pkl", "rb") as f:
-    similarity = pickle.load(f)
+movies = pickle.load(open('movies.pkl', 'rb'))
+similarity = pickle.load(open('similarity.pkl', 'rb'))
 
 st.title('🎬 Movie Recommender System')
 
