@@ -12,6 +12,12 @@ headers = {
     "Authorization": f"Bearer {token}"
 }
 
+def download_from_gdrive(file_id, filename):
+    url = f"https://drive.google.com/uc?export=download&id={file_id}"
+    response = requests.get(url)
+    with open(filename, 'wb') as f:
+        f.write(response.content)
+
 def fetch_poster(movie_name):
     params = {
         "query": movie_name
@@ -38,8 +44,17 @@ def recommend(movie):
         recommended_posters.append(fetch_poster(title))
     return recommended_movies, recommended_posters
 
-movies = pickle.load(open('movies.pkl', 'rb'))
-similarity = pickle.load(open('similarity.pkl', 'rb'))
+# movies = pickle.load(open('movies.pkl', 'rb'))
+# similarity = pickle.load(open('similarity.pkl', 'rb'))
+
+MOVIES_FILE_ID = "1v3HkTQ8Y6_ZnuzDiFRK3JAjPLTWzDnZ_"
+SIMILARITY_FILE_ID = "1i5T3vzPMkHiNO082ZXWBJRZu3rN7xIMO"
+
+with open("movies.pkl", "rb") as f:
+    movies = pickle.load(f)
+
+with open("similarity.pkl", "rb") as f:
+    similarity = pickle.load(f)
 
 st.title('🎬 Movie Recommender System')
 
