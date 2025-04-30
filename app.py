@@ -1,6 +1,11 @@
 import streamlit as st
 import pickle
 import requests
+import gdown
+import os
+
+MOVIES_FILE_ID = "1v3HkTQ8Y6_ZnuzDiFRK3JAjPLTWzDnZ_"
+SIMILARITY_FILE_ID = "1i5T3vzPMkHiNO082ZXWBJRZu3rN7xIMO"
 
 token = st.secrets["tmdb"]["token"]
 
@@ -11,6 +16,10 @@ headers = {
     "accept": "application/json",
     "Authorization": f"Bearer {token}"
 }
+
+def download_with_gdown(file_id, output_path):
+    url = f"https://drive.google.com/uc?id={file_id}"
+    gdown.download(url, output_path, quiet=False)
 
 def fetch_poster(movie_name):
     params = {
@@ -37,6 +46,12 @@ def recommend(movie):
         recommended_movies.append(title)
         recommended_posters.append(fetch_poster(title))
     return recommended_movies, recommended_posters
+
+if not os.path.exists("movies.pkl"):
+    download_with_gdown(MOVIES_FILE_ID, "movies.pkl")
+
+if not os.path.exists("similarity.pkl"):
+    download_with_gdown(SIMILARITY_FILE_ID, "similarity.pkl")
 
 movies = pickle.load(open('movies.pkl', 'rb'))
 similarity = pickle.load(open('similarity.pkl', 'rb'))
