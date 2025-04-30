@@ -1,11 +1,8 @@
 import streamlit as st
 import pickle
 import requests
-from dotenv import load_dotenv
-import os
 
-load_dotenv()
-token = os.getenv("TMDB_API_TOKEN")
+token = st.secrets["tmdb"]["token"]
 
 search_url  = "https://api.themoviedb.org/3/search/movie"
 image_base_url = "https://image.tmdb.org/t/p/w500"
