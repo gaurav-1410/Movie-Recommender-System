@@ -50,6 +50,11 @@ def recommend(movie):
 MOVIES_FILE_ID = "1v3HkTQ8Y6_ZnuzDiFRK3JAjPLTWzDnZ_"
 SIMILARITY_FILE_ID = "1i5T3vzPMkHiNO082ZXWBJRZu3rN7xIMO"
 
+if not os.path.exists("movies.pkl"):
+    download_from_gdrive(MOVIES_FILE_ID, "movies.pkl")
+if not os.path.exists("similarity.pkl"):
+    download_from_gdrive(SIMILARITY_FILE_ID, "similarity.pkl")
+
 with open("movies.pkl", "rb") as f:
     movies = pickle.load(f)
 
